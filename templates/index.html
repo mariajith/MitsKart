@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>MitsKart — Campus Marketplace</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="/static/css/style.css"/>
+</head>
+<body>
+  <!-- NAV -->
+  <nav class="navbar">
+    <div class="nav-brand">
+      <span class="brand-icon">🛒</span>
+      <span class="brand-text">Mits<span class="accent">Kart</span></span>
+    </div>
+    <div class="nav-right">
+      <div class="notif-btn" id="notifBtn" style="display:none">
+        <span class="notif-icon">🔔</span>
+        <span class="notif-badge" id="notifBadge" style="display:none">0</span>
+      </div>
+      <div id="authBtns">
+        <button class="btn btn-ghost" onclick="openModal('loginModal')">Login</button>
+        <button class="btn btn-primary" onclick="openModal('registerModal')">Sign Up</button>
+      </div>
+      <div id="userMenu" style="display:none">
+        <span class="user-greeting" id="userGreeting"></span>
+        <button class="btn btn-ghost" onclick="openModal('dashModal')">Dashboard</button>
+        <button class="btn btn-accent" onclick="openModal('listModal')">+ Sell</button>
+        <button class="btn btn-ghost small" onclick="logout()">Logout</button>
+      </div>
+    </div>
+  </nav>
+
+  <!-- HERO -->
+  <section class="hero" id="heroSection">
+    <div class="hero-bg"></div>
+    <div class="hero-content">
+      <div class="hero-tag">Campus Marketplace</div>
+      <h1 class="hero-title">Buy. Sell.<br/><span class="accent">Connect.</span></h1>
+      <p class="hero-sub">Textbooks, lab equipment, homemade cakes, handcrafted bags — all from your campus community.</p>
+      <div class="hero-btns">
+        <button class="btn btn-primary large" onclick="document.getElementById('marketSection').scrollIntoView({behavior:'smooth'})">Browse Listings</button>
+        <button class="btn btn-ghost large" onclick="openModal('registerModal')">Start Selling</button>
+      </div>
+      <div class="hero-stats">
+        <div class="stat"><span class="stat-num" id="statListings">0</span><span class="stat-label">Listings</span></div>
+        <div class="stat"><span class="stat-num" id="statCategories">5</span><span class="stat-label">Categories</span></div>
+        <div class="stat"><span class="stat-num">Auto</span><span class="stat-label">Matching</span></div>
+      </div>
+    </div>
+    <div class="hero-visual">
+      <div class="float-card c1">📚 Textbooks</div>
+      <div class="float-card c2">🧪 Lab Equipment</div>
+      <div class="float-card c3">🎂 Homemade Cakes</div>
+      <div class="float-card c4">👜 Handmade Bags</div>
+      <div class="float-card c5">🥦 Fresh Produce</div>
+    </div>
+  </section>
+
+  <!-- FEATURES STRIP -->
+  <section class="features-strip">
+    <div class="feature-chip">
+      <span class="feature-icon">🔔</span>
+      <div>
+        <strong>Auto-Matching</strong>
+        <p>Get notified instantly when your wishlist item is listed</p>
+      </div>
+    </div>
+    <div class="feature-chip">
+      <span class="feature-icon">⏰</span>
+      <div>
+        <strong>Order Reminders</strong>
+        <p>Automated alerts before your pickup time</p>
+      </div>
+    </div>
+    <div class="feature-chip">
+      <span class="feature-icon">🗑️</span>
+      <div>
+        <strong>Auto-Expiry</strong>
+        <p>Perishable listings auto-removed when expired</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- MARKETPLACE -->
+  <section class="market-section" id="marketSection">
+    <div class="section-header">
+      <h2>Marketplace</h2>
+      <div class="search-bar">
+        <input type="text" id="searchInput" placeholder="Search items..." oninput="fetchListings()"/>
+        <span class="search-icon">🔍</span>
+      </div>
+    </div>
+    <div class="category-tabs" id="categoryTabs">
+      <button class="cat-tab active" data-cat="" onclick="setCategory(this, '')">All</button>
+      <button class="cat-tab" data-cat="textbooks" onclick="setCategory(this, 'textbooks')">📚 Textbooks</button>
+      <button class="cat-tab" data-cat="lab" onclick="setCategory(this, 'lab')">🧪 Lab Equipment</button>
+      <button class="cat-tab" data-cat="food" onclick="setCategory(this, 'food')">🍰 Food & Bakes</button>
+      <button class="cat-tab" data-cat="handmade" onclick="setCategory(this, 'handmade')">🎨 Handmade</button>
+      <button class="cat-tab" data-cat="other" onclick="setCategory(this, 'other')">📦 Other</button>
+    </div>
+    <div class="listings-grid" id="listingsGrid">
+      <div class="loading-state">Loading marketplace...</div>
+    </div>
+  </section>
+
+  <!-- WISHLIST SECTION -->
+  <section class="wishlist-section" id="wishSection" style="display:none">
+    <div class="section-header">
+      <h2>🌟 My Wishlist</h2>
+      <button class="btn btn-primary small" onclick="openModal('wishlistModal')">+ Add to Wishlist</button>
+    </div>
+    <div class="wishlist-grid" id="wishlistGrid"></div>
+  </section>
+
+  <!-- ── MODALS ──────────────────────────────── -->
+
+  <!-- LOGIN -->
+  <div class="modal-overlay" id="loginModal">
+    <div class="modal">
+      <button class="modal-close" onclick="closeModal('loginModal')">✕</button>
+      <div class="modal-header">
+        <h3>Welcome Back</h3>
+        <p>Login to MitsKart</p>
+      </div>
+      <div class="form-group">
+        <label>Email</label>
+        <input type="email" id="loginEmail" placeholder="your@college.edu"/>
+      </div>
+      <div class="form-group">
+        <label>Password</label>
+        <input type="password" id="loginPass" placeholder="••••••••"/>
+      </div>
+      <div class="modal-error" id="loginError"></div>
+      <button class="btn btn-primary full" onclick="login()">Login</button>
+      <p class="modal-switch">Don't have an account? <a onclick="switchModal('loginModal','registerModal')">Sign up</a></p>
+    </div>
+  </div>
+
+  <!-- REGISTER -->
+  <div class="modal-overlay" id="registerModal">
+    <div class="modal">
+      <button class="modal-close" onclick="closeModal('registerModal')">✕</button>
+      <div class="modal-header">
+        <h3>Create Account</h3>
+        <p>Join your campus marketplace</p>
+      </div>
+      <div class="form-group">
+        <label>Full Name</label>
+        <input type="text" id="regName" placeholder="Your Name"/>
+      </div>
+      <div class="form-group">
+        <label>College Email</label>
+        <input type="email" id="regEmail" placeholder="your@college.edu"/>
+      </div>
+      <div class="form-group">
+        <label>Password</label>
+        <input type="password" id="regPass" placeholder="••••••••"/>
+      </div>
+      <div class="form-group toggle-group">
+        <label>
+          <input type="checkbox" id="regBusiness"/>
+          I'm a student business / seller
+        </label>
+      </div>
+      <div class="modal-error" id="regError"></div>
+      <button class="btn btn-primary full" onclick="register()">Create Account</button>
+      <p class="modal-switch">Already have an account? <a onclick="switchModal('registerModal','loginModal')">Login</a></p>
+    </div>
+  </div>
+
+  <!-- CREATE LISTING -->
+  <div class="modal-overlay" id="listModal">
+    <div class="modal large-modal">
+      <button class="modal-close" onclick="closeModal('listModal')">✕</button>
+      <div class="modal-header">
+        <h3>Create a Listing</h3>
+        <p>List your item for the campus community</p>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Item Title</label>
+          <input type="text" id="listTitle" placeholder="e.g. Engineering Maths Book Vol 2"/>
+        </div>
+        <div class="form-group">
+          <label>Category</label>
+          <select id="listCategory">
+            <option value="textbooks">📚 Textbooks</option>
+            <option value="lab">🧪 Lab Equipment</option>
+            <option value="food">🍰 Food & Bakes</option>
+            <option value="handmade">🎨 Handmade</option>
+            <option value="other">📦 Other</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Description</label>
+        <textarea id="listDesc" rows="3" placeholder="Describe your item..."></textarea>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Price (₹)</label>
+          <input type="number" id="listPrice" placeholder="0"/>
+        </div>
+        <div class="form-group">
+          <label>Condition</label>
+          <select id="listCondition">
+            <option value="new">New</option>
+            <option value="like_new">Like New</option>
+            <option value="good">Good</option>
+            <option value="fair">Fair</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-group toggle-group perishable-toggle">
+        <label>
+          <input type="checkbox" id="listPerishable" onchange="togglePerishable()"/>
+          This is a perishable item (food, fresh produce)
+        </label>
+      </div>
+      <div class="form-group" id="expiryGroup" style="display:none">
+        <label>Auto-expire after (hours)</label>
+        <input type="number" id="listExpiry" placeholder="e.g. 24" min="1" max="72"/>
+        <small class="hint">🗑️ Listing will be automatically removed after this time</small>
+      </div>
+      <div class="modal-error" id="listError"></div>
+      <button class="btn btn-primary full" onclick="createListing()">Publish Listing</button>
+    </div>
+  </div>
+
+  <!-- ORDER MODAL -->
+  <div class="modal-overlay" id="orderModal">
+    <div class="modal">
+      <button class="modal-close" onclick="closeModal('orderModal')">✕</button>
+      <div class="modal-header">
+        <h3>Place Order</h3>
+        <p id="orderItemName"></p>
+      </div>
+      <input type="hidden" id="orderListingId"/>
+      <div class="form-group">
+        <label>Pickup Date & Time</label>
+        <input type="datetime-local" id="orderPickup"/>
+        <small class="hint">⏰ You'll get an automated reminder before pickup time</small>
+      </div>
+      <div class="modal-error" id="orderError"></div>
+      <button class="btn btn-primary full" onclick="placeOrder()">Confirm Order</button>
+    </div>
+  </div>
+
+  <!-- WISHLIST ADD -->
+  <div class="modal-overlay" id="wishlistModal">
+    <div class="modal">
+      <button class="modal-close" onclick="closeModal('wishlistModal')">✕</button>
+      <div class="modal-header">
+        <h3>Add to Wishlist</h3>
+        <p>Get auto-notified when your item is listed!</p>
+      </div>
+      <div class="form-group">
+        <label>Search Keyword</label>
+        <input type="text" id="wishKeyword" placeholder="e.g. Engineering Maths"/>
+      </div>
+      <div class="form-group">
+        <label>Category (optional)</label>
+        <select id="wishCategory">
+          <option value="">Any Category</option>
+          <option value="textbooks">📚 Textbooks</option>
+          <option value="lab">🧪 Lab Equipment</option>
+          <option value="food">🍰 Food & Bakes</option>
+          <option value="handmade">🎨 Handmade</option>
+          <option value="other">📦 Other</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Max Price ₹ (optional)</label>
+        <input type="number" id="wishMaxPrice" placeholder="Leave empty for any price"/>
+      </div>
+      <button class="btn btn-primary full" onclick="addWishlist()">Save to Wishlist</button>
+    </div>
+  </div>
+
+  <!-- DASHBOARD -->
+  <div class="modal-overlay" id="dashModal">
+    <div class="modal large-modal dash-modal">
+      <button class="modal-close" onclick="closeModal('dashModal')">✕</button>
+      <div class="modal-header">
+        <h3>My Dashboard</h3>
+      </div>
+      <div class="dash-tabs">
+        <button class="dash-tab active" onclick="showDashTab('myOrders', this)">My Orders</button>
+        <button class="dash-tab" onclick="showDashTab('sellerOrders', this)">Incoming Orders</button>
+        <button class="dash-tab" onclick="showDashTab('notifications', this)">Notifications</button>
+      </div>
+      <div class="dash-content" id="myOrders"></div>
+      <div class="dash-content" id="sellerOrders" style="display:none"></div>
+      <div class="dash-content" id="notifications" style="display:none"></div>
+    </div>
+  </div>
+
+  <!-- TOAST -->
+  <div class="toast-container" id="toastContainer"></div>
+
+  <script src="/static/js/app.js"></script>
+</body>
+</html>

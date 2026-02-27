@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>MitsKart Admin Portal</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="/static/css/admin.css"/>
+</head>
+<body>
+
+  <!-- LOGIN SCREEN -->
+  <div id="loginScreen" class="login-screen">
+    <div class="login-box">
+      <div class="login-logo">🛒 Mits<span class="accent">Kart</span></div>
+      <div class="login-subtitle">Admin Portal</div>
+      <div class="form-group">
+        <label>Admin Username</label>
+        <input type="text" id="adminUser" placeholder="admin"/>
+      </div>
+      <div class="form-group">
+        <label>Password</label>
+        <input type="password" id="adminPass" placeholder="••••••••" onkeydown="if(event.key==='Enter') adminLogin()"/>
+      </div>
+      <div class="login-error" id="loginError"></div>
+      <button class="btn btn-primary full" onclick="adminLogin()">Login to Admin</button>
+      <a href="/" class="back-link">← Back to MitsKart</a>
+    </div>
+  </div>
+
+  <!-- ADMIN DASHBOARD -->
+  <div id="adminDash" class="admin-dash" style="display:none">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+      <div class="sidebar-brand">
+        <span>🛒</span>
+        <span>Mits<span class="accent">Kart</span></span>
+      </div>
+      <div class="sidebar-label">Admin Portal</div>
+      <nav class="sidebar-nav">
+        <button class="nav-item active" onclick="showTab('overview', this)">
+          <span class="nav-icon">📊</span> Overview
+        </button>
+        <button class="nav-item" onclick="showTab('users', this)">
+          <span class="nav-icon">👥</span> Users
+        </button>
+        <button class="nav-item" onclick="showTab('listings', this)">
+          <span class="nav-icon">📦</span> Listings
+        </button>
+        <button class="nav-item" onclick="showTab('orders', this)">
+          <span class="nav-icon">🛍️</span> Orders
+        </button>
+        <button class="nav-item" onclick="showTab('analytics', this)">
+          <span class="nav-icon">📈</span> Analytics
+        </button>
+      </nav>
+      <div class="sidebar-footer">
+        <a href="/" class="btn btn-ghost small">← Back to Site</a>
+        <button class="btn btn-ghost small" onclick="adminLogout()">Logout</button>
+      </div>
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <main class="main-content">
+
+      <!-- OVERVIEW TAB -->
+      <div class="tab-content" id="tab-overview">
+        <div class="page-header">
+          <h1>Dashboard Overview</h1>
+          <span class="live-badge">🟢 Live</span>
+        </div>
+        <div class="stats-grid" id="statsGrid">
+          <div class="stat-card">
+            <div class="stat-icon">👥</div>
+            <div class="stat-val" id="totalUsers">—</div>
+            <div class="stat-lbl">Total Users</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon">📦</div>
+            <div class="stat-val" id="totalListings">—</div>
+            <div class="stat-lbl">Active Listings</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon">🛍️</div>
+            <div class="stat-val" id="totalOrders">—</div>
+            <div class="stat-lbl">Total Orders</div>
+          </div>
+          <div class="stat-card accent-card">
+            <div class="stat-icon">💰</div>
+            <div class="stat-val" id="totalRevenue">—</div>
+            <div class="stat-lbl">Total GMV (₹)</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon">🏪</div>
+            <div class="stat-val" id="totalBusiness">—</div>
+            <div class="stat-lbl">Business Sellers</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon">⏳</div>
+            <div class="stat-val" id="pendingOrders">—</div>
+            <div class="stat-lbl">Pending Orders</div>
+          </div>
+        </div>
+
+        <div class="two-col">
+          <div class="card">
+            <div class="card-header">📋 Recent Activity</div>
+            <div id="recentActivity"></div>
+          </div>
+          <div class="card">
+            <div class="card-header">📊 Listings by Category</div>
+            <div id="categoryBreakdown"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- USERS TAB -->
+      <div class="tab-content" id="tab-users" style="display:none">
+        <div class="page-header">
+          <h1>User Management</h1>
+          <div class="header-actions">
+            <input type="text" id="userSearch" placeholder="Search users..." oninput="filterUsers()" class="search-input"/>
+            <span id="userCount" class="count-badge"></span>
+          </div>
+        </div>
+        <div class="card">
+          <table class="data-table" id="usersTable">
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Name</th>
+                <th>Email</th>
+                <th>Type</th>
+                <th>Joined</th>
+                <th>Listings</th>
+                <th>Orders</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="usersBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- LISTINGS TAB -->
+      <div class="tab-content" id="tab-listings" style="display:none">
+        <div class="page-header">
+          <h1>Listings Management</h1>
+          <div class="header-actions">
+            <input type="text" id="listingSearch" placeholder="Search listings..." oninput="filterListings()" class="search-input"/>
+            <select id="listingCatFilter" onchange="filterListings()" class="search-input" style="width:160px">
+              <option value="">All Categories</option>
+              <option value="textbooks">Textbooks</option>
+              <option value="lab">Lab Equipment</option>
+              <option value="food">Food & Bakes</option>
+              <option value="handmade">Handmade</option>
+              <option value="other">Other</option>
+            </select>
+          </div>
+        </div>
+        <div class="card">
+          <table class="data-table" id="listingsTable">
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Title</th>
+                <th>Seller</th>
+                <th>Category</th>
+                <th>Price</th>
+                <th>Status</th>
+                <th>Listed On</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="listingsBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- ORDERS TAB -->
+      <div class="tab-content" id="tab-orders" style="display:none">
+        <div class="page-header">
+          <h1>Orders Overview</h1>
+          <div class="header-actions">
+            <select id="orderStatusFilter" onchange="filterOrders()" class="search-input" style="width:160px">
+              <option value="">All Statuses</option>
+              <option value="pending">Pending</option>
+              <option value="confirmed">Confirmed</option>
+            </select>
+          </div>
+        </div>
+        <div class="card">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Item</th>
+                <th>Buyer</th>
+                <th>Seller</th>
+                <th>Price</th>
+                <th>Pickup Time</th>
+                <th>Status</th>
+                <th>Ordered On</th>
+              </tr>
+            </thead>
+            <tbody id="ordersBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- ANALYTICS TAB -->
+      <div class="tab-content" id="tab-analytics" style="display:none">
+        <div class="page-header">
+          <h1>Revenue & Analytics</h1>
+        </div>
+        <div class="stats-grid" id="analyticsStats"></div>
+        <div class="two-col">
+          <div class="card">
+            <div class="card-header">🏆 Top Sellers</div>
+            <div id="topSellers"></div>
+          </div>
+          <div class="card">
+            <div class="card-header">🔥 Most Popular Categories</div>
+            <div id="popularCategories"></div>
+          </div>
+        </div>
+        <div class="card" style="margin-top:20px">
+          <div class="card-header">📅 Orders Timeline (Last 7 Days)</div>
+          <div id="ordersTimeline"></div>
+        </div>
+      </div>
+
+    </main>
+  </div>
+
+  <!-- CONFIRM MODAL -->
+  <div class="modal-overlay" id="confirmModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 id="confirmTitle">Are you sure?</h3>
+        <p id="confirmMsg"></p>
+      </div>
+      <div style="display:flex;gap:12px;margin-top:20px">
+        <button class="btn btn-ghost full" onclick="closeConfirm()">Cancel</button>
+        <button class="btn btn-danger full" id="confirmBtn">Delete</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST -->
+  <div class="toast-container" id="toastContainer"></div>
+
+  <script src="/static/js/admin.js"></script>
+</body>
+</html>
